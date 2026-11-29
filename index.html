@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Điều Khiển Quầy Lễ Tân</title>
+    <!-- Tải Tailwind CSS để định dạng giao diện hiện đại, đáp ứng mọi kích thước màn hình -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter để hiển thị tiếng Việt sắc nét -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải thư viện Lucide Icons cho các biểu tượng trực quan -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hiệu ứng nhịp thở cho đèn LED khi đang có khách */
+        @keyframes pulse-glow-green {
+            0%, 100% {
+                box-shadow: 0 0 15px 4px rgba(16, 185, 129, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 28px 8px rgba(16, 185, 129, 0.8);
+                transform: scale(1.06);
+            }
+        }
+        .led-active-true {
+            animation: pulse-glow-green 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300">
+
+    <!-- Thanh tiêu đề phía trên -->
+    <header class="w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm px-4 sm:px-8 py-4">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md">
+                    <i data-lucide="concierge-bell" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">QUẦY LỄ TÂN</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hệ thống báo trạng thái tiếp đón khách</p>
+                </div>
+            </div>
+
+            <!-- Đồng hồ thời gian thực & Nút làm mới -->
+            <div class="flex items-center gap-3">
+                <div id="live-clock" class="hidden sm:block text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg">
+                    --:--:--
+                </div>
+                <button id="btn-refresh" onclick="fetchStatus(true)" title="Đồng bộ dữ liệu từ máy chủ"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium transition active:scale-95">
+                    <i id="refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>Làm mới</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-4xl space-y-6">
+
+            <!-- Thẻ hiển thị trạng thái đèn LED hiện tại -->
+            <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-lg border border-slate-200/80 dark:border-slate-800 text-center relative overflow-hidden">
+                <!-- Thanh trạng thái kết nối nhỏ ở góc trên -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-6 mb-6 border-b border-slate-100 dark:border-slate-800 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2">
+                        <span id="connection-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span id="connection-text" class="text-slate-500 dark:text-slate-400 font-medium">Đang kết nối cơ sở dữ liệu...</span>
+                    </div>
+                    <div class="text-slate-400 dark:text-slate-500">
+                        Cập nhật lúc: <span id="last-updated" class="font-semibold text-slate-600 dark:text-slate-300">Chưa có</span>
+                    </div>
+                </div>
+
+                <!-- Đèn LED trực quan lớn -->
+                <div class="flex flex-col items-center justify-center py-2">
+                    <div id="led-ring" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-5 transition-all duration-500 border-4 border-slate-200 dark:border-slate-700">
+                        <div id="led-bulb" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-300 dark:bg-slate-600 flex items-center justify-center transition-all duration-500 shadow-inner">
+                            <i id="led-icon" data-lucide="loader-2" class="w-10 h-10 text-white animate-spin"></i>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm uppercase tracking-widest font-semibold text-slate-400 dark:text-slate-500 mb-1">
+                        Trạng thái hiện tại trên hệ thống
+                    </p>
+                    <h2 id="status-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-700 dark:text-slate-200 transition-colors">
+                        ĐANG TẢI DỮ LIỆU...
+                    </h2>
+                    <p id="status-subtitle" class="mt-2 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                        Giá trị database: <code id="raw-value" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono font-bold text-slate-700 dark:text-slate-300">null</code>
+                    </p>
+                </div>
+            </section>
+
+            <!-- Khu vực hai nút bấm điều khiển lớn dành cho lễ tân -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <!-- Nút 1: BÁO CÓ KHÁCH (Gửi giá trị true) -->
+                <button id="btn-true" onclick="updateStatus(true)"
+                    class="group relative flex flex-col items-center justify-center p-8 sm:p-10 rounded-3xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:shadow-emerald-500/30 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed border-2 border-emerald-500">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200">
+                        <i data-lucide="user-check" class="w-9 h-9 sm:w-11 sm:h-11 text-white"></i>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wide">CÓ KHÁCH</span>
+                    <span class="mt-2 text-xs sm:text-sm font-medium text-emerald-100 bg-emerald-700/50 px-3 py-1 rounded-full">
+                        Gửi tín hiệu: TRUE (Bật đèn)
+                    </span>
+                </button>
+
+                <!-- Nút 2: BÁO KHÔNG CÓ KHÁCH (Gửi giá trị false) -->
+                <button id="btn-false" onclick="updateStatus(false)"
+                    class="group relative flex flex-col items-center justify-center p-8 sm:p-10 rounded-3xl bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-lg shadow-rose-600/20 hover:shadow-xl hover:shadow-rose-500/30 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed border-2 border-rose-500">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-200">
+                        <i data-lucide="user-x" class="w-9 h-9 sm:w-11 sm:h-11 text-white"></i>
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wide">KHÔNG CÓ KHÁCH</span>
+                    <span class="mt-2 text-xs sm:text-sm font-medium text-rose-100 bg-rose-700/50 px-3 py-1 rounded-full">
+                        Gửi tín hiệu: FALSE (Tắt đèn)
+                    </span>
+                </button>
+            </section>
+
+            <!-- Hộp thông báo phản hồi thao tác (Toast / Alert Banner thay thế cho alert()) -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 border flex items-center gap-3 transition-all duration-300 shadow-sm">
+                <i id="feedback-icon" data-lucide="info" class="w-5 h-5 flex-shrink-0"></i>
+                <div class="text-sm font-medium" id="feedback-message">Thông báo trạng thái</div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Chân trang thông tin Endpoint -->
+    <footer class="w-full py-4 px-4 text-center text-xs text-slate-400 dark:text-slate-600">
+        <p class="truncate max-w-2xl mx-auto">
+            Endpoint: <span class="font-mono">https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json</span>
+        </p>
+    </footer>
+
+    <script>
+        // Khởi tạo toàn bộ icon Lucide
+        lucide.createIcons();
+
+        // Đường dẫn Firebase Realtime Database REST API
+        const FIREBASE_DB_URL = "https://function-646a4-default-rtdb.asia-southeast1.firebasedatabase.app/led.json";
+
+        // Lưu trạng thái hiện tại trong bộ nhớ
+        let currentState = null;
+        let isSubmitting = false;
+
+        // Các phần tử DOM
+        const ledRing = document.getElementById("led-ring");
+        const ledBulb = document.getElementById("led-bulb");
+        const statusTitle = document.getElementById("status-title");
+        const rawValueEl = document.getElementById("raw-value");
+        const lastUpdatedEl = document.getElementById("last-updated");
+        const connectionDot = document.getElementById("connection-dot");
+        const connectionText = document.getElementById("connection-text");
+        const btnTrue = document.getElementById("btn-true");
+        const btnFalse = document.getElementById("btn-false");
+        const refreshIcon = document.getElementById("refresh-icon");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackMessage = document.getElementById("feedback-message");
+
+        /**
+         * Cập nhật đồng hồ thời gian thực ở thanh trên cùng
+         */
+        function updateLiveClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("vi-VN", { hour12: false });
+            const clockEl = document.getElementById("live-clock");
+            if (clockEl) clockEl.textContent = timeStr;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        /**
+         * Hiển thị hộp thông báo phản hồi trực quan trên giao diện
+         * @param {string} type - 'loading' | 'success' | 'error'
+         * @param {string} message - Nội dung thông báo
+         */
+        function showFeedback(type, message) {
+            feedbackBox.classList.remove(
+                "hidden",
+                "bg-blue-50", "border-blue-200", "text-blue-800", "dark:bg-blue-950/60", "dark:border-blue-800", "dark:text-blue-200",
+                "bg-emerald-50", "border-emerald-200", "text-emerald-800", "dark:bg-emerald-950/60", "dark:border-emerald-800", "dark:text-emerald-200",
+                "bg-rose-50", "border-rose-200", "text-rose-800", "dark:bg-rose-950/60", "dark:border-rose-800", "dark:text-rose-200"
+            );
+
+            let iconName = "info";
+            if (type === "loading") {
+                feedbackBox.classList.add("bg-blue-50", "border-blue-200", "text-blue-800", "dark:bg-blue-950/60", "dark:border-blue-800", "dark:text-blue-200");
+                iconName = "loader-2";
+            } else if (type === "success") {
+                feedbackBox.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800", "dark:bg-emerald-950/60", "dark:border-emerald-800", "dark:text-emerald-200");
+                iconName = "check-circle-2";
+            } else if (type === "error") {
+                feedbackBox.classList.add("bg-rose-50", "border-rose-200", "text-rose-800", "dark:bg-rose-950/60", "dark:border-rose-800", "dark:text-rose-200");
+                iconName = "alert-triangle";
+            }
+
+            // Cập nhật biểu tượng và nội dung
+            feedbackBox.innerHTML = `
+                <i data-lucide="${iconName}" class="w-5 h-5 flex-shrink-0 ${type === 'loading' ? 'animate-spin' : ''}"></i>
+                <div class="text-sm font-medium">${message}</div>
+            `;
+            lucide.createIcons();
+        }
+
+        /**
+         * Cập nhật giao diện đèn LED và chữ hiển thị dựa theo giá trị boolean
+         * @param {boolean|null} state - Giá trị trạng thái từ database
+         */
+        function renderUI(state) {
+            currentState = state;
+            rawValueEl.textContent = JSON.stringify(state);
+
+            // Ghi nhận thời gian đồng bộ gần nhất
+            const now = new Date();
+            lastUpdatedEl.textContent = now.toLocaleTimeString("vi-VN", { hour12: false });
+
+            // Cập nhật trạng thái kết nối thành công
+            connectionDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+            connectionText.textContent = "Đã đồng bộ trực tuyến";
+
+            if (state === true) {
+                // Trạng thái CÓ KHÁCH (true)
+                ledRing.className = "w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center mb-5 transition-all duration-500 border-4 border-emerald-400 dark:border-emerald-600";
+                ledBulb.className = "w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500 flex items-center justify-center transition-all duration-500 led-active-true";
+                ledBulb.innerHTML = `<i data-lucide="bell-ring" class="w-10 h-10 sm:w-12 sm:h-12 text-white"></i>`;
+
+                statusTitle.textContent = "ĐANG CÓ KHÁCH";
+                statusTitle.className = "text-2xl sm:text-4xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 transition-colors";
+
+                // Làm nổi bật nút đang được kích hoạt
+                btnTrue.classList.add("ring-4", "ring-emerald-400/60", "dark:ring-emerald-500/50");
+                btnFalse.classList.remove("ring-4", "ring-rose-400/60", "dark:ring-rose-500/50");
+            } else if (state === false) {
+                // Trạng thái KHÔNG CÓ KHÁCH (false)
+                ledRing.className = "w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center mb-5 transition-all duration-500 border-4 border-slate-300 dark:border-slate-700";
+                ledBulb.className = "w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-slate-500 dark:bg-slate-600 flex items-center justify-center transition-all duration-500 shadow-inner";
+                ledBulb.innerHTML = `<i data-lucide="coffee" class="w-10 h-10 sm:w-12 sm:h-12 text-slate-200"></i>`;
+
+                statusTitle.textContent = "KHÔNG CÓ KHÁCH";
+                statusTitle.className = "text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-600 dark:text-slate-300 transition-colors";
+
+                // Làm nổi bật nút đang được kích hoạt
+                btnFalse.classList.add("ring-4", "ring-rose-400/60", "dark:ring-rose-500/50");
+                btnTrue.classList.remove("ring-4", "ring-emerald-400/60", "dark:ring-emerald-500/50");
+            } else {
+                // Trường hợp database trả về null hoặc kiểu dữ liệu khác
+                ledRing.className = "w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-amber-100 dark:bg-amber-950/40 flex items-center justify-center mb-5 transition-all duration-500 border-4 border-amber-300 dark:border-amber-700";
+                ledBulb.className = "w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-amber-500 flex items-center justify-center transition-all duration-500";
+                ledBulb.innerHTML = `<i data-lucide="help-circle" class="w-10 h-10 sm:w-12 sm:h-12 text-white"></i>`;
+
+                statusTitle.textContent = "CHƯA XÁC ĐỊNH";
+                statusTitle.className = "text-2xl sm:text-4xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400 transition-colors";
+            }
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Gửi yêu cầu GET để đọc trạng thái hiện tại từ Firebase Realtime Database
+         * @param {boolean} isManual - Có phải do người dùng chủ động nhấn nút Làm mới hay không
+         */
+        async function fetchStatus(isManual = false) {
+            if (isSubmitting) return;
+
+            if (isManual) {
+                refreshIcon.classList.add("animate-spin");
+            }
+
+            try {
+                const response = await fetch(FIREBASE_DB_URL, {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Lỗi máy chủ HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                renderUI(data);
+
+                if (isManual) {
+                    showFeedback("success", `Đã đồng bộ dữ liệu mới nhất: ${data === true ? "CÓ KHÁCH (true)" : data === false ? "KHÔNG CÓ KHÁCH (false)" : String(data)}`);
+                }
+            } catch (error) {
+                console.error("Lỗi khi tải dữ liệu từ Firebase:", error);
+                connectionDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+                connectionText.textContent = "Mất kết nối máy chủ";
+
+                if (isManual || currentState === null) {
+                    showFeedback("error", `Không thể đọc dữ liệu từ Firebase (${error.message}). Vui lòng kiểm tra mạng hoặc quyền truy cập Database Rules.`);
+                }
+            } finally {
+                if (isManual) {
+                    setTimeout(() => refreshIcon.classList.remove("animate-spin"), 400);
+                }
+            }
+        }
+
+        /**
+         * Gửi yêu cầu PUT với giá trị boolean (true hoặc false) lên Firebase Realtime Database
+         * @param {boolean} newValue - true (Có khách) hoặc false (Không có khách)
+         */
+        async function updateStatus(newValue) {
+            if (isSubmitting) return;
+            isSubmitting = true;
+
+            // Vô hiệu hóa tạm thời hai nút để tránh bấm đúp liên tục
+            btnTrue.disabled = true;
+            btnFalse.disabled = true;
+
+            const labelText = newValue ? "CÓ KHÁCH (true)" : "KHÔNG CÓ KHÁCH (false)";
+            showFeedback("loading", `Đang gửi tín hiệu báo ${labelText} lên hệ thống...`);
+
+            try {
+                const response = await fetch(FIREBASE_DB_URL, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(newValue)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status} - Từ chối ghi dữ liệu`);
+                }
+
+                const savedValue = await response.json();
+                renderUI(savedValue);
+                showFeedback("success", `Đã cập nhật thành công trạng thái: ${savedValue ? "CÓ KHÁCH (true)" : "KHÔNG CÓ KHÁCH (false)"}!`);
+            } catch (error) {
+                console.error("Lỗi khi gửi dữ liệu PUT lên Firebase:", error);
+                connectionDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+                connectionText.textContent = "Lỗi ghi dữ liệu";
+                showFeedback("error", `Gửi tín hiệu thất bại (${error.message}). Hãy kiểm tra kết nối Internet hoặc cấu hình Rules của Firebase.`);
+            } finally {
+                isSubmitting = false;
+                btnTrue.disabled = false;
+                btnFalse.disabled = false;
+            }
+        }
+
+        // Khởi chạy tải trạng thái ban đầu khi trang web tải xong
+        window.addEventListener("DOMContentLoaded", () => {
+            fetchStatus(false);
+            // Tự động đồng bộ trạng thái mỗi 5 giây để cập nhật nếu có thiết bị khác thay đổi
+            setInterval(() => {
+                if (!isSubmitting) {
+                    fetchStatus(false);
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
