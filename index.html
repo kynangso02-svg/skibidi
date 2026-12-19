@@ -3,146 +3,87 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giám Sát An Ninh Halloween</title>
+  <title>Giám Sát An Ninh</title>
   <style>
-    :root {
-      --bg-dark: #0b0614;
-      --card-bg: rgba(24, 14, 40, 0.88);
-      --orange: #ff7518;
-      --purple: #9b51e0;
-      --red: #ff2a55;
-      --green: #00e676;
-      --text: #f3e8ff;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #1f0e3a 0%, #0b0614 70%);
-      color: var(--text);
+      background: #0f172a;
+      color: #f8fafc;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      overflow-x: hidden;
-      position: relative;
-      transition: background 0.4s ease;
+      transition: background 0.3s ease;
     }
 
     body.alert-mode {
-      animation: lightning 1.2s infinite;
+      background: #450a0a;
     }
 
-    @keyframes lightning {
-      0%, 100% { background: radial-gradient(circle at top, #3b0a18 0%, #0b0614 75%); }
-      50% { background: radial-gradient(circle at top, #6b0f26 0%, #16040a 75%); }
-    }
-
-    /* Dơi bay nền */
-    .bat {
-      position: fixed;
-      font-size: 26px;
-      opacity: 0.45;
-      pointer-events: none;
-      animation: fly 14s linear infinite;
-      z-index: 0;
-    }
-    .bat:nth-child(1) { top: 12%; animation-duration: 13s; }
-    .bat:nth-child(2) { top: 38%; animation-duration: 18s; animation-delay: 4s; font-size: 20px; }
-    .bat:nth-child(3) { top: 72%; animation-duration: 15s; animation-delay: 7s; font-size: 30px; }
-
-    @keyframes fly {
-      from { transform: translateX(-10vw) translateY(0); }
-      25% { transform: translateX(25vw) translateY(-18px); }
-      50% { transform: translateX(55vw) translateY(12px); }
-      75% { transform: translateX(85vw) translateY(-14px); }
-      to { transform: translateX(110vw) translateY(0); }
-    }
-
-    .container {
+    .card {
       width: 100%;
-      max-width: 640px;
-      background: var(--card-bg);
-      border: 2px solid var(--orange);
-      border-radius: 20px;
+      max-width: 560px;
+      background: #1e293b;
+      border-radius: 16px;
       padding: 28px;
-      box-shadow: 0 0 35px rgba(255, 117, 24, 0.25);
-      backdrop-filter: blur(8px);
-      position: relative;
-      z-index: 1;
       text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      border: 2px solid #334155;
     }
 
-    body.alert-mode .container {
-      border-color: var(--red);
-      box-shadow: 0 0 45px rgba(255, 42, 85, 0.65);
-      animation: shake 0.45s infinite;
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-2px, 1px); }
-      75% { transform: translate(2px, -1px); }
+    body.alert-mode .card {
+      border-color: #ef4444;
+      box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
     }
 
     h1 {
-      font-size: 1.7rem;
-      color: var(--orange);
-      text-shadow: 0 0 12px rgba(255, 117, 24, 0.6);
+      font-size: 1.5rem;
       margin-bottom: 6px;
+      color: #38bdf8;
     }
 
     .subtitle {
       font-size: 0.9rem;
-      color: #c4b5fd;
-      margin-bottom: 20px;
+      color: #94a3b8;
+      margin-bottom: 22px;
     }
 
     .status-box {
-      padding: 26px 18px;
-      border-radius: 16px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 2px solid var(--purple);
+      padding: 28px 16px;
+      border-radius: 12px;
+      background: #0f172a;
       margin-bottom: 20px;
-      transition: all 0.3s ease;
+      border: 1px solid #334155;
     }
 
     .status-icon {
-      font-size: 3.8rem;
-      display: block;
+      font-size: 3.5rem;
       margin-bottom: 10px;
+      display: block;
     }
 
     .status-text {
       font-size: 2rem;
       font-weight: 800;
-      letter-spacing: 1px;
     }
 
-    .status-normal {
-      color: var(--green);
-      text-shadow: 0 0 15px rgba(0, 230, 118, 0.5);
-    }
+    .normal { color: #22c55e; }
+    .alert { color: #ef4444; }
 
-    .status-alert {
-      color: var(--red);
-      text-shadow: 0 0 18px rgba(255, 42, 85, 0.8);
-    }
-
-    .status-raw {
+    .raw-data {
       margin-top: 8px;
       font-size: 0.85rem;
-      color: #d8b4fe;
+      color: #94a3b8;
     }
 
     .controls {
       display: flex;
-      flex-wrap: wrap;
       gap: 10px;
       justify-content: center;
+      flex-wrap: wrap;
       margin-bottom: 18px;
     }
 
@@ -151,146 +92,96 @@
       border: none;
       border-radius: 10px;
       font-size: 0.95rem;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
     }
 
-    button:active { transform: scale(0.96); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ff7518, #e65100);
+    .btn-start {
+      background: #0284c7;
       color: #fff;
-      box-shadow: 0 4px 15px rgba(255, 117, 24, 0.4);
     }
 
-    .btn-active {
-      background: linear-gradient(135deg, #00c853, #009624);
+    .btn-stop {
+      background: #16a34a;
       color: #fff;
     }
 
     .btn-test {
-      background: rgba(155, 81, 224, 0.3);
-      color: #f3e8ff;
-      border: 1px solid var(--purple);
+      background: #334155;
+      color: #f8fafc;
     }
 
-    .voice-settings {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-size: 0.85rem;
-      color: #d8b4fe;
-      margin-bottom: 18px;
-    }
-
-    .voice-settings input[type="range"] {
-      accent-color: var(--orange);
-    }
-
-    .log-section {
+    .log-box {
       text-align: left;
-      background: rgba(0, 0, 0, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
-      max-height: 170px;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 150px;
       overflow-y: auto;
-      border: 1px solid rgba(155, 81, 224, 0.35);
       font-size: 0.82rem;
-    }
-
-    .log-title {
-      font-weight: 700;
-      color: var(--orange);
-      margin-bottom: 8px;
-      font-size: 0.85rem;
+      color: #cbd5e1;
+      border: 1px solid #334155;
     }
 
     .log-item {
       padding: 4px 0;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid #1e293b;
     }
     .log-item:last-child { border-bottom: none; }
-    .log-time { color: #a78bfa; margin-right: 6px; }
+    .log-time { color: #38bdf8; margin-right: 6px; }
   </style>
 </head>
 <body>
-  <div class="bat">🦇</div>
-  <div class="bat">🦇</div>
-  <div class="bat">🦇</div>
+  <div class="card">
+    <h1>HỆ THỐNG GIÁM SÁT AN NINH</h1>
+    <p class="subtitle">Lấy dữ liệu từ Firebase bằng fetch() • Giọng đọc Tiếng Việt Google</p>
 
-  <div class="container">
-    <h1>🎃 CẢNH BÁO AN NINH HALLOWEEN 👻</h1>
-    <p class="subtitle">Tự động lấy dữ liệu từ Firebase mỗi 1.5 giây • Giọng đọc Tiếng Việt Google</p>
-
-    <div class="status-box" id="statusBox">
-      <span class="status-icon" id="statusIcon">🕸️</span>
+    <div class="status-box">
+      <span class="status-icon" id="statusIcon">⏳</span>
       <div class="status-text" id="statusText">Đang chờ kích hoạt...</div>
-      <div class="status-raw" id="statusRaw">Dữ liệu Firebase: --</div>
+      <div class="raw-data" id="rawData">Dữ liệu Firebase: --</div>
     </div>
 
     <div class="controls">
-      <button id="toggleBtn" class="btn-primary">🔊 Bật Giám Sát & Âm Thanh</button>
-      <button id="testVoiceBtn" class="btn-test">🗣️ Nghe thử giọng Việt</button>
+      <button id="toggleBtn" class="btn-start">🔊 Bật Giám Sát & Âm Thanh</button>
+      <button id="testBtn" class="btn-test">🗣️ Nghe thử giọng Việt</button>
     </div>
 
-    <div class="voice-settings">
-      <label for="rateInput">Tốc độ đọc: <span id="rateVal">1.0</span>x</label>
-      <input type="range" id="rateInput" min="0.6" max="1.6" step="0.1" value="1.0" />
-    </div>
-
-    <div class="log-section">
-      <div class="log-title">📜 Nhật ký sự kiện</div>
-      <div id="logList">
-        <div class="log-item">Nhấn "Bật Giám Sát & Âm Thanh" để bắt đầu kết nối Firebase...</div>
-      </div>
+    <div class="log-box" id="logList">
+      <div class="log-item">Nhấn "Bật Giám Sát & Âm Thanh" để bắt đầu theo dõi...</div>
     </div>
   </div>
 
   <script>
     const DB_URL = "https://haha999-2f1dd-default-rtdb.asia-southeast1.firebasedatabase.app/led.json";
-    let isMonitoring = false;
-    let timerId = null;
+    let isRunning = false;
+    let intervalId = null;
     let lastState = null;
 
     const toggleBtn = document.getElementById("toggleBtn");
-    const testVoiceBtn = document.getElementById("testVoiceBtn");
+    const testBtn = document.getElementById("testBtn");
     const statusIcon = document.getElementById("statusIcon");
     const statusText = document.getElementById("statusText");
-    const statusRaw = document.getElementById("statusRaw");
+    const rawData = document.getElementById("rawData");
     const logList = document.getElementById("logList");
-    const rateInput = document.getElementById("rateInput");
-    const rateVal = document.getElementById("rateVal");
 
-    rateInput.addEventListener("input", () => {
-      rateVal.textContent = parseFloat(rateInput.value).toFixed(1);
-    });
-
-    function addLog(message) {
+    function addLog(msg) {
       const time = new Date().toLocaleTimeString("vi-VN");
-      const item = document.createElement("div");
-      item.className = "log-item";
-      item.innerHTML = `<span class="log-time">[${time}]</span> ${message}`;
-      logList.prepend(item);
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerHTML = `<span class="log-time">[${time}]</span> ${msg}`;
+      logList.prepend(div);
     }
 
-    // Phát giọng đọc tiếng Việt Google mặc định + fallback Web Speech API
     function speakVietnamese(text) {
-      const rate = parseFloat(rateInput.value) || 1.0;
-      const encoded = encodeURIComponent(text);
-      const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encoded}`;
-
-      const audio = new Audio(googleTtsUrl);
-      audio.playbackRate = rate;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
+      const audio = new Audio(url);
 
       audio.play().catch(() => {
-        // Fallback nếu trình duyệt/mạng chặn luồng audio trực tiếp
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "vi-VN";
-          utter.rate = rate;
           const voices = window.speechSynthesis.getVoices();
           const viVoice = voices.find(v => v.lang.toLowerCase().includes("vi"));
           if (viVoice) utter.voice = viVoice;
@@ -299,64 +190,67 @@
       });
     }
 
-    async function fetchFirebaseData() {
+    async function checkFirebase() {
       try {
         const res = await fetch(`${DB_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
         const isIntruder = data === true || data === "true" || data === 1;
-        statusRaw.textContent = `Dữ liệu Firebase: ${JSON.stringify(data)}`;
+        rawData.textContent = `Dữ liệu Firebase: ${JSON.stringify(data)}`;
 
         if (isIntruder) {
           document.body.classList.add("alert-mode");
-          statusIcon.textContent = "🚨👻";
+          statusIcon.textContent = "🚨";
           statusText.textContent = "CÓ KẺ LẠ!";
-          statusText.className = "status-text status-alert";
+          statusText.className = "status-text alert";
 
           if (lastState !== true) {
             lastState = true;
             addLog("⚠️ Phát hiện: CÓ KẺ LẠ (true)");
-            speakVietnamese("Cảnh báo! Có kẻ lạ xâm nhập!");
+            speakVietnamese("Cảnh báo! Có kẻ lạ!");
           }
         } else {
           document.body.classList.remove("alert-mode");
-          statusIcon.textContent = "🎃";
+          statusIcon.textContent = "✅";
           statusText.textContent = "BÌNH THƯỜNG";
-          statusText.className = "status-text status-normal";
+          statusText.className = "status-text normal";
 
           if (lastState !== false) {
             lastState = false;
             addLog("✅ Trạng thái: BÌNH THƯỜNG (false)");
-            speakVietnamese("Hệ thống đang ở trạng thái bình thường.");
+            speakVietnamese("Trạng thái bình thường.");
           }
         }
       } catch (err) {
-        statusRaw.textContent = "Lỗi kết nối: " + err.message;
-        addLog("❌ Lỗi fetch Firebase: " + err.message);
+        rawData.textContent = "Lỗi kết nối: " + err.message;
+        addLog("❌ Lỗi fetch: " + err.message);
       }
     }
 
     toggleBtn.addEventListener("click", () => {
-      if (!isMonitoring) {
-        isMonitoring = true;
+      if (!isRunning) {
+        isRunning = true;
         toggleBtn.textContent = "⏸️ Tạm dừng giám sát";
-        toggleBtn.className = "btn-active";
-        addLog("Đã bật giám sát và âm thanh.");
-        speakVietnamese("Đã kích hoạt hệ thống giám sát an ninh.");
-        fetchFirebaseData();
-        timerId = setInterval(fetchFirebaseData, 1500);
+        toggleBtn.className = "btn-stop";
+        addLog("Đã bật giám sát.");
+        speakVietnamese("Đã bật hệ thống giám sát an ninh.");
+        checkFirebase();
+        intervalId = setInterval(checkFirebase, 1500);
       } else {
-        isMonitoring = false;
-        clearInterval(timerId);
+        isRunning = false;
+        clearInterval(intervalId);
         toggleBtn.textContent = "🔊 Bật Giám Sát & Âm Thanh";
-        toggleBtn.className = "btn-primary";
+        toggleBtn.className = "btn-start";
         document.body.classList.remove("alert-mode");
         addLog("Đã tạm dừng giám sát.");
       }
     });
 
-    testVoiceBtn.addEventListener("click", () => {
+    testBtn.addEventListener("click", () => {
       speakVietnamese("Xin chào, đây là giọng đọc tiếng Việt cảnh báo an ninh.");
-      addLog("🗣️ Đã phát câu nghe thử giọng Việt.");
+      addLog("🗣️ Đã phát câu nghe thử.");
     });
+  </script>
+</body>
+</html>
