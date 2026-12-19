@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giám Sát An Ninh - Google TTS</title>
+  <title>Giám Sát An Ninh - Cảnh Báo Tiếng Việt TTS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -16,31 +16,37 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      transition: background 0.3s ease;
+      transition: background 0.35s ease;
     }
 
     body.alert-mode {
       background: #450a0a;
+      animation: pulseBg 1.2s infinite;
+    }
+
+    @keyframes pulseBg {
+      0%, 100% { background: #450a0a; }
+      50% { background: #7f1d1d; }
     }
 
     .card {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: #1e293b;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 28px;
       text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       border: 2px solid #334155;
     }
 
     body.alert-mode .card {
       border-color: #ef4444;
-      box-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.55);
     }
 
     h1 {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       margin-bottom: 6px;
       color: #38bdf8;
     }
@@ -53,14 +59,14 @@
 
     .status-box {
       padding: 28px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #0f172a;
       margin-bottom: 20px;
       border: 1px solid #334155;
     }
 
     .status-icon {
-      font-size: 3.5rem;
+      font-size: 3.6rem;
       margin-bottom: 10px;
       display: block;
     }
@@ -68,13 +74,14 @@
     .status-text {
       font-size: 2rem;
       font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
     .normal { color: #22c55e; }
     .alert { color: #ef4444; }
 
     .raw-data {
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 0.85rem;
       color: #94a3b8;
     }
@@ -84,7 +91,7 @@
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     button {
@@ -94,33 +101,46 @@
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
     }
 
-    .btn-start {
-      background: #0284c7;
-      color: #fff;
+    button:active { transform: scale(0.97); }
+
+    .btn-start { background: #0284c7; color: #fff; }
+    .btn-stop { background: #16a34a; color: #fff; }
+    .btn-test { background: #334155; color: #f8fafc; }
+
+    .settings {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
     }
 
-    .btn-stop {
-      background: #16a34a;
-      color: #fff;
-    }
-
-    .btn-test {
-      background: #334155;
-      color: #f8fafc;
+    .settings input[type="range"] {
+      accent-color: #38bdf8;
     }
 
     .log-box {
       text-align: left;
       background: #0f172a;
       border-radius: 10px;
-      padding: 12px;
-      max-height: 150px;
+      padding: 12px 14px;
+      max-height: 160px;
       overflow-y: auto;
       font-size: 0.82rem;
       color: #cbd5e1;
       border: 1px solid #334155;
+    }
+
+    .log-title {
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
     }
 
     .log-item {
@@ -134,7 +154,7 @@
 <body>
   <div class="card">
     <h1>HỆ THỐNG GIÁM SÁT AN NINH</h1>
-    <p class="subtitle">Lấy dữ liệu Firebase bằng fetch() • Giọng đọc Google TTS Tiếng Việt</p>
+    <p class="subtitle">Firebase fetch() • Tự động đọc cảnh báo Tiếng Việt (TTS)</p>
 
     <div class="status-box">
       <span class="status-icon" id="statusIcon">⏳</span>
@@ -144,11 +164,19 @@
 
     <div class="controls">
       <button id="toggleBtn" class="btn-start">🔊 Bật Giám Sát & Âm Thanh</button>
-      <button id="testBtn" class="btn-test">🗣️ Nghe thử Google TTS</button>
+      <button id="testBtn" class="btn-test">🗣️ Nghe thử giọng Việt</button>
     </div>
 
-    <div class="log-box" id="logList">
-      <div class="log-item">Nhấn "Bật Giám Sát & Âm Thanh" để bắt đầu theo dõi...</div>
+    <div class="settings">
+      <label for="rateInput">Tốc độ đọc: <strong id="rateVal">1.0</strong>x</label>
+      <input type="range" id="rateInput" min="0.6" max="1.6" step="0.1" value="1.0" />
+    </div>
+
+    <div class="log-box">
+      <div class="log-title">Nhật ký sự kiện</div>
+      <div id="logList">
+        <div class="log-item">Nhấn "Bật Giám Sát & Âm Thanh" để bắt đầu theo dõi và kích hoạt TTS...</div>
+      </div>
     </div>
   </div>
 
@@ -164,6 +192,12 @@
     const statusText = document.getElementById("statusText");
     const rawData = document.getElementById("rawData");
     const logList = document.getElementById("logList");
+    const rateInput = document.getElementById("rateInput");
+    const rateVal = document.getElementById("rateVal");
+
+    rateInput.addEventListener("input", () => {
+      rateVal.textContent = parseFloat(rateInput.value).toFixed(1);
+    });
 
     function addLog(msg) {
       const time = new Date().toLocaleTimeString("vi-VN");
@@ -173,24 +207,32 @@
       logList.prepend(div);
     }
 
-    // Phát giọng đọc Google Translate TTS tiếng Việt mặc định + fallback Web Speech API
+    // Hàm đọc tiếng Việt TTS kép: ưu tiên Google TTS -> fallback Web Speech API
     function speakVietnamese(text) {
+      const rate = parseFloat(rateInput.value) || 1.0;
       const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
       const audio = new Audio(ttsUrl);
+      audio.playbackRate = rate;
 
       audio.play().catch(() => {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "vi-VN";
+          utter.rate = rate;
+
           const voices = window.speechSynthesis.getVoices();
           const viVoice = voices.find(v => v.lang.toLowerCase().includes("vi"));
           if (viVoice) utter.voice = viVoice;
+
           window.speechSynthesis.speak(utter);
+        } else {
+          addLog("⚠️ Trình duyệt không hỗ trợ đọc tự động.");
         }
       });
     }
 
+    // Lấy dữ liệu từ Firebase bằng fetch()
     async function checkFirebase() {
       try {
         const res = await fetch(`${DB_URL}?t=${Date.now()}`, { cache: "no-store" });
@@ -209,7 +251,7 @@
           if (lastState !== true) {
             lastState = true;
             addLog("⚠️ Phát hiện: CÓ KẺ LẠ (true)");
-            speakVietnamese("Cảnh báo! Có kẻ lạ!");
+            speakVietnamese("Cảnh báo! Phát hiện có kẻ lạ xâm nhập!");
           }
         } else {
           document.body.classList.remove("alert-mode");
@@ -220,7 +262,7 @@
           if (lastState !== false) {
             lastState = false;
             addLog("✅ Trạng thái: BÌNH THƯỜNG (false)");
-            speakVietnamese("Trạng thái bình thường.");
+            speakVietnamese("Hệ thống đang ở trạng thái bình thường.");
           }
         }
       } catch (err) {
@@ -229,28 +271,34 @@
       }
     }
 
+    // Kích hoạt/tạm dừng giám sát
     toggleBtn.addEventListener("click", () => {
       if (!isRunning) {
         isRunning = true;
         toggleBtn.textContent = "⏸️ Tạm dừng giám sát";
         toggleBtn.className = "btn-stop";
-        addLog("Đã bật giám sát.");
+        addLog("Đã bật giám sát và kích hoạt TTS tiếng Việt.");
         speakVietnamese("Đã bật hệ thống giám sát an ninh.");
         checkFirebase();
         intervalId = setInterval(checkFirebase, 1500);
       } else {
         isRunning = false;
         clearInterval(intervalId);
+        lastState = null;
         toggleBtn.textContent = "🔊 Bật Giám Sát & Âm Thanh";
         toggleBtn.className = "btn-start";
         document.body.classList.remove("alert-mode");
+        statusIcon.textContent = "⏳";
+        statusText.textContent = "Đã tạm dừng";
+        statusText.className = "status-text";
         addLog("Đã tạm dừng giám sát.");
       }
     });
 
+    // Nút nghe thử
     testBtn.addEventListener("click", () => {
       speakVietnamese("Xin chào, đây là giọng đọc tiếng Việt cảnh báo an ninh.");
-      addLog("🗣️ Đã phát câu nghe thử Google TTS.");
+      addLog("🗣️ Đã phát câu nghe thử TTS.");
     });
   </script>
 </body>
