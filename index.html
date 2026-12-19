@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Giám Sát An Ninh</title>
+  <title>Giám Sát An Ninh - Google TTS</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -134,7 +134,7 @@
 <body>
   <div class="card">
     <h1>HỆ THỐNG GIÁM SÁT AN NINH</h1>
-    <p class="subtitle">Lấy dữ liệu từ Firebase bằng fetch() • Giọng đọc Tiếng Việt Google</p>
+    <p class="subtitle">Lấy dữ liệu Firebase bằng fetch() • Giọng đọc Google TTS Tiếng Việt</p>
 
     <div class="status-box">
       <span class="status-icon" id="statusIcon">⏳</span>
@@ -144,7 +144,7 @@
 
     <div class="controls">
       <button id="toggleBtn" class="btn-start">🔊 Bật Giám Sát & Âm Thanh</button>
-      <button id="testBtn" class="btn-test">🗣️ Nghe thử giọng Việt</button>
+      <button id="testBtn" class="btn-test">🗣️ Nghe thử Google TTS</button>
     </div>
 
     <div class="log-box" id="logList">
@@ -173,9 +173,10 @@
       logList.prepend(div);
     }
 
+    // Phát giọng đọc Google Translate TTS tiếng Việt mặc định + fallback Web Speech API
     function speakVietnamese(text) {
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
-      const audio = new Audio(url);
+      const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(text)}`;
+      const audio = new Audio(ttsUrl);
 
       audio.play().catch(() => {
         if ("speechSynthesis" in window) {
@@ -249,7 +250,7 @@
 
     testBtn.addEventListener("click", () => {
       speakVietnamese("Xin chào, đây là giọng đọc tiếng Việt cảnh báo an ninh.");
-      addLog("🗣️ Đã phát câu nghe thử.");
+      addLog("🗣️ Đã phát câu nghe thử Google TTS.");
     });
   </script>
 </body>
